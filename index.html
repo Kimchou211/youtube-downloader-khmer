@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីទាញយកវីដេអូ YouTube</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Preahvihear&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Preahvihear', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e1e3e8 100%);
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            padding: 3em;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .container span {
+            color: black;
+            
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo {
+            width: 80px;
+            margin-bottom: 1em;
+        }
+        h1 {
+            color: #ff0000;
+            font-size: 2.5em;
+            margin-top: 0;
+            margin-bottom: 0.5em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 2em;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1em;
+            
+        }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            font-family: 'Preahvihear', Arial, sans-serif;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ff0000;
+        }
+        button {
+            font-family: 'Preahvihear', Arial, sans-serif;
+            padding: 12px 25px;
+            background-color: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background-color: #cc0000;
+            transform: translateY(-2px);
+        }
+        #status {
+            margin-top: 2em;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-height: 25px;
+        }
+        .redirect-btn {
+            display: none;
+            margin-top: 2em;
+            background-color: #007bff;
+        }
+        .redirect-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://www.vectorlogo.zone/logos/youtube/youtube-icon.svg" alt="YouTube Logo" class="logo">
+        <h1>កម្មវិធីទាញយកវីដេអូ YouTube ដោយមិនអស់ប្រាក់ <span>By Jdchou</span></h1>
+        <p>សូមបញ្ចូល URL វីដេអូ YouTube ដើម្បីទាញយក</p>
+        <div class="input-group">
+            <input type="text" id="urlInput" placeholder="បិទភ្ជាប់ URL វីដេអូនៅទីនេះ">
+            <button id="downloadBtn">ទាញយក</button>
+        </div>
+        <div id="status"></div>
+        <button id="redirectBtn" class="redirect-btn">ត្រឡប់ទៅទំព័រដើមវិញ</button>
+    </div>
+
+    <script>
+        const downloadBtn = document.getElementById('downloadBtn');
+        const urlInput = document.getElementById('urlInput');
+        const statusDiv = document.getElementById('status');
+        const redirectBtn = document.getElementById('redirectBtn');
+
+        downloadBtn.addEventListener('click', async () => {
+            const url = urlInput.value;
+            
+            if (!url) {
+                statusDiv.innerText = "សូមបញ្ចូល URL...";
+                return;
+            }
+
+            statusDiv.innerText = "កំពុងដំណើរការ​ សូមរង់ចាំរ...";
+            downloadBtn.disabled = true;
+            redirectBtn.style.display = 'none';
+
+            try {
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.innerText = data.message;
+                    window.location.href = data.download_link; // Redirect to start download
+                    
+                    // Show the redirect button after a successful download link is provided
+                    redirectBtn.style.display = 'block';
+                } else {
+                    const errorData = await response.json();
+                    statusDiv.innerText = `មានកំហុស៖ ${errorData.error}`;
+                }
+            } catch (error) {
+                statusDiv.innerText = `បរាជ័យក្នុងការតភ្ជាប់ទៅម៉ាស៊ីនមេ៖ ${error}`;
+            } finally {
+                downloadBtn.disabled = false;
+            }
+        });
+
+        redirectBtn.addEventListener('click', () => {
+            // Reload the page to reset the state
+            window.location.reload();
+        });
+    </script>
+</body>
+</html>
